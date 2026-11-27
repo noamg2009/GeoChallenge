@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 
 import com.example.geochallenge.R;
 import com.example.geochallenge.core.BaseFragment;
+import com.example.geochallenge.screens.landing.LandingFragment;
 
 public class SplashFragment extends BaseFragment<SplashViewModel> {
 
@@ -32,6 +33,7 @@ public class SplashFragment extends BaseFragment<SplashViewModel> {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel=getViewModel(SplashViewModel.class);
+        this.navigationHost.navigateTo(LandingFragment.newInstance(),false);
     }
 
     @NonNull
