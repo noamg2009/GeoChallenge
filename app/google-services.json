@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "871043980462",
+    "project_id": "geochallenge-9bba3",
+    "storage_bucket": "geochallenge-9bba3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:871043980462:android:10f78c8925fb26c4d6a13f",
+        "android_client_info": {
+          "package_name": "com.example.geochallenge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHmsnBnAt6Xo8mnL4agFjhGZRjOjgnnxg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

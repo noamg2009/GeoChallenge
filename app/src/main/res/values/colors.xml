@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
+    <!-- Core Brand & Surfaces -->
+    <color name="geo_navy_dark">#07132B</color>
+    <color name="geo_navy_bg">#0D254F</color>
+    <color name="geo_navy_surface">#163A75</color>
+    <color name="geo_navy_text">#132F63</color>
+
+    <!-- Accents -->
+    <color name="geo_blue_primary">#1976FF</color>
+    <color name="geo_blue_stroke">#8FD0FF</color>
+    <color name="geo_ice_container">#DCEBFF</color>
+    <color name="geo_input_bg">#F5F8FF</color>
+    <color name="geo_input_stroke">#8EC5FF</color>
+    <color name="geo_gold">#FFD54F</color>
+
+    <!-- Game Action Buttons (Main Menu) -->
+    <color name="geo_green_play">#2EB82E</color>
+    <color name="geo_purple_scores">#6E3CBC</color>
+    <color name="geo_orange_shop">#F58216</color>
+
+    <!-- Feedback -->
+    <color name="geo_error_red">#E53935</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
 </resources>
