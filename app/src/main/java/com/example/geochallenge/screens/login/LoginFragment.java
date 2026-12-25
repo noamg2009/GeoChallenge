@@ -21,6 +21,7 @@ import com.example.geochallenge.core.BaseFragment;
 import com.example.geochallenge.models.User;
 import com.example.geochallenge.screens.home.HomeFragment;
 import com.example.geochallenge.screens.register.RegisterViewModel;
+import com.example.geochallenge.utils.SharedPreferencesUtil;
 import com.example.geochallenge.utils.Validator;
 
 public class LoginFragment extends BaseFragment<LoginViewModel> {
@@ -51,6 +52,7 @@ public class LoginFragment extends BaseFragment<LoginViewModel> {
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                loginUser();
 
             }
         });
@@ -58,6 +60,7 @@ public class LoginFragment extends BaseFragment<LoginViewModel> {
         viewModel.getLoginSuccess().observe(getViewLifecycleOwner(), new Observer<User>() {
             @Override
             public void onChanged(User user) {
+                SharedPreferencesUtil.saveUser(requireContext(), user);
                 navigationHost.navigateTo(HomeFragment.newInstance(), false);
             }
         });

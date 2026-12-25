@@ -1,45 +1,156 @@
 package com.example.geochallenge.screens.register;
-
-import androidx.lifecycle.ViewModelProvider;
-
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.example.geochallenge.R;
 import com.example.geochallenge.core.BaseFragment;
-import com.example.geochallenge.screens.splash.SplashViewModel;
+import com.example.geochallenge.screens.home.HomeFragment;
+import com.example.geochallenge.utils.SharedPreferencesUtil;
+import com.example.geochallenge.utils.Validator;
+import androidx.lifecycle.Observer;
+import com.example.geochallenge.models.User;
 
+/**
+ * RegisterFragment handles new user registration.
+ * It provides input fields for user details and registers them through the ViewModel.
+ */
 public class RegisterFragment extends BaseFragment<RegisterViewModel> {
+    private EditText etEmail, etPassword, etUsername;
+    private Button btnRegister;
+    private TextView tvLogin;
 
-
+    /**
+     * Creates a new instance of RegisterFragment.
+     *
+     * @return A new instance of RegisterFragment.
+     */
     public static RegisterFragment newInstance() {
         return new RegisterFragment();
     }
 
+    /**
+     * Called to have the fragment instantiate its user interface view.
+     *
+     * @param inflater           The LayoutInflater object that can be used to inflate any views in the fragment.
+     * @param container          If non-null, this is the parent view that the fragment's UI should be attached to.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state as given here.
+     * @return Return the View for the fragment's UI, or null.
+     */
+    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_register, container, false);
     }
 
-
+    /**
+     * Called immediately after onCreateView() has returned, but before any saved state has been restored in to the view.
+     *
+     * @param view               The View returned by onCreateView().
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state as given here.
+     */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        viewModel=getViewModel(RegisterViewModel.class);
+        viewModel = getViewModel(RegisterViewModel.class);
+        etEmail = view.findViewById(R.id.et_register_email);
+        etPassword = view.findViewById(R.id.et_register_password);
+        etUsername = view.findViewById(R.id.et_register_user_name);
+        btnRegister = view.findViewById(R.id.btn_register_register);
+        tvLogin = view.findViewById(R.id.tv_register_BackToLogin);
+        btnRegister.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                registerUser();
+            }
+        });
+        tvLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                navigationHost.goBack();
+            }
+        });
+        viewModel.getRegisterSuccess().observe(getViewLifecycleOwner(), new Observer<User>() {
+            @Override
+            public void onChanged(User user) {
+                if (user != null) {
+                    Log.d(TAG, "User registered: " + user.getId());
+                    SharedPreferencesUtil.saveUser(requireContext(), user);
+                    navigationHost.navigateTo(HomeFragment.newInstance(), false);
+                }
+            }
+        });
+        viewModel.getError().observe(getViewLifecycleOwner(), new Observer<String>() {
+            @Override
+            public void onChanged(String message) {
+                if (message == null) return;
+                viewModel.clearError(); // show each error only once
+                Log.e(TAG, message);
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                if (RegisterViewModel.ERROR_REGISTER.equals(message)) {
+                    SharedPreferencesUtil.signOutUser(requireContext());
+                }
+            }
+        });
     }
 
+    /**
+     * Returns the title of the fragment.
+     *
+     * @return the title string for the Register screen.
+     */
     @NonNull
     @Override
     protected String getTitle() {
-        return "";
+        return "Register";
     }
 
+    /**
+     * Validates the input fields and registers the user via the ViewModel.
+     */
+    private void registerUser() {
+        String email = etEmail.getText().toString();
+        String password = etPassword.getText().toString();
+        String userName = etUsername.getText().toString();
+        if (!checkInput(email, password, userName)) {
+            Log.w(TAG, "Register input invalid");
+            return;
+        }
+        Log.d(TAG, "Registering user");
+        viewModel.registerUser(email, password, userName);
+    }
+
+    /**
+     * Validates the user input fields for registration.
+     *
+     * @param email    The user's email address.
+     * @param password The user's password.
+     * @param username    The user's name.
+     * @return true if all inputs are valid, false otherwise.
+     */
+    private boolean checkInput(String email, String password, String username) {
+        if (!Validator.isEmailValid(email)) {
+            etEmail.setError("Invalid email address");
+            etEmail.requestFocus();
+            return false;
+        }
+        if (!Validator.isPasswordValid(password)) {
+            etPassword.setError("Password must be at least 6 characters long");
+            etPassword.requestFocus();
+            return false;
+        }
+        if (!Validator.isNameValid(username)) {
+            etUsername.setError("user name must be at least 3 characters long");
+            etUsername.requestFocus();
+            return false;
+        }
+        return true;
+    }
 }

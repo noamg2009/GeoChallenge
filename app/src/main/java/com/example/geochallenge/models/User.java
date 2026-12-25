@@ -5,8 +5,6 @@ import java.io.Serializable;
 /// A user of the app.
 /// Stored in the database; the logged-in user is also saved on the device.
 /// Two users are equal if they have the same ID.
-/// @see com.example.testapp.services.IUserService
-/// @see com.example.testapp.utils.SharedPreferencesUtil
 public class User implements Serializable, Identifiable {
 
     /// unique ID of the user
@@ -18,38 +16,31 @@ public class User implements Serializable, Identifiable {
     /// password, used to log in (stored as plain text)
     private String password;
 
-    /// first and last name
-    private String firstName, lastName;
+    ///  username
+    private String username;
 
-    /// phone number
-    private String phone;
 
     /// true if the user can see the Admin screens
     private boolean isAdmin;
 
     /// profile picture as a WebP base64 string, or null if the user has none
-    /// @see com.example.testapp.utils.ImageUtil
     private String imageBase64;
 
     /// Empty constructor, required by Firebase to convert documents to objects.
-    public User() {
+    public User(String uid, String email, String password, boolean b) {
     }
 
     /// Creates a user without a profile picture.
     /// @param id        unique ID of the user
     /// @param email     email, used to log in
     /// @param password  password, used to log in
-    /// @param firstName first name
-    /// @param lastName  last name
-    /// @param phone     phone number
+    /// @param username  username
     /// @param isAdmin   true if the user is an admin
-    public User(String id, String email, String password, String firstName, String lastName, String phone, boolean isAdmin) {
+    public User(String id, String email, String password, String username, boolean isAdmin) {
         this.id = id;
         this.email = email;
         this.password = password;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.phone = phone;
+        this.username = username;
         this.isAdmin = isAdmin;
     }
 
@@ -83,34 +74,9 @@ public class User implements Serializable, Identifiable {
         this.password = password;
     }
 
-    /// @return first name
+    /// @return username
     public String getFirstName() {
-        return firstName;
-    }
-
-    /// @param firstName first name
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    /// @return last name
-    public String getLastName() {
-        return lastName;
-    }
-
-    /// @param lastName last name
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    /// @return phone number
-    public String getPhone() {
-        return phone;
-    }
-
-    /// @param phone phone number
-    public void setPhone(String phone) {
-        this.phone = phone;
+        return username;
     }
 
     /// @return true if the user is an admin
@@ -140,9 +106,7 @@ public class User implements Serializable, Identifiable {
                 "id='" + id + '\'' +
                 ", email='" + email + '\'' +
                 ", password='" + password + '\'' +
-                ", firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", phone='" + phone + '\'' +
+                ", username='" + username + '\'' +
                 ", isAdmin=" + isAdmin +
                 '}';
     }
@@ -161,14 +125,5 @@ public class User implements Serializable, Identifiable {
     @Override
     public int hashCode() {
         return id.hashCode();
-    }
-
-    /// First and last name joined with a space.
-    /// `@Exclude` keeps it out of the database (Firestore and Realtime Database each have their own annotation):
-    /// Firebase saves every public `getX()` as a field, and a saved copy could only go stale.
-    /// @return the full name
-    @com.google.firebase.firestore.Exclude
-    public String getFullName() {
-        return firstName + " " + lastName;
     }
 }

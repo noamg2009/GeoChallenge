@@ -1,9 +1,73 @@
 package com.example.geochallenge.screens.register;
 
-import androidx.lifecycle.ViewModel;
-
 import com.example.geochallenge.core.BaseViewModel;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
+import com.example.geochallenge.models.User;
+import com.example.geochallenge.services.ICrudService.DatabaseCallback;
+
+/**
+ * ViewModel for handling user registration.
+ */
 public class RegisterViewModel extends BaseViewModel {
-    // TODO: Implement the ViewModel
+    /// the fragment reacts to this error (signs the user out), so it is compared by constant, not by retyped text
+    public static final String ERROR_REGISTER = "Failed to register user";
+
+    private final MutableLiveData<User> _registerSuccess = new MutableLiveData<>();
+
+    /**
+     * Gets the LiveData for successful registration events.
+     *
+     * @return the LiveData containing the registered user
+     */
+    public LiveData<User> getRegisterSuccess() {
+        return _registerSuccess;
+    }
+
+    /**
+     * Registers a new user with the provided details.
+     *
+     * @param email    the user's email address
+     * @param password the user's password
+     */
+    public void registerUser(String email, String password, String username) {
+        String uid = databaseService.getUserService().generateId();
+        User user = new User(uid, email, password, false);
+        databaseService.getUserService().checkIfEmailExists(email, new DatabaseCallback<Boolean>() {
+            @Override
+            public void onCompleted(Boolean exists) {
+                if (exists != null && exists) {
+                    postError("Email already exists");
+                } else {
+                    createUserInDatabase(user);
+                }
+            }
+
+            @Override
+            public void onFailed(Exception e) {
+                postError("Failed to check if email exists");
+            }
+        });
+    }
+
+    /**
+     * Creates the user record in the database.
+     *
+     * @param user the user object to create
+     */
+    private void createUserInDatabase(User user) {
+        databaseService.getUserService().create(user, new DatabaseCallback<Void>() {
+            @Override
+            public void onCompleted(Void object) {
+                _registerSuccess.postValue(user);
+            }
+
+            @Override
+            public void onFailed(Exception e) {
+                postError(ERROR_REGISTER);
+            }
+        });
+    }
 }
